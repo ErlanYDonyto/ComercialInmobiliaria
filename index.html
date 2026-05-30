@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inmobiliaria Premium | Catálogo Privado de Propiedades</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #f1f5f9;
+            --text-main: #334155;
+            --text-muted: #64748b;
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --hero-bg: #0f172a; 
+            --accent: #f59e0b; 
+            --card-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.03);
+            --transition: all 0.3s ease;
+        }
+
+        body { 
+            background-color: var(--bg-color); 
+            font-family: 'Inter', sans-serif; 
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        .navbar-custom {
+            background-color: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid #e2e8f0;
+            padding: 15px 0;
+        }
+        .navbar-brand { font-weight: 800; font-size: 1.5rem; color: #0f172a !important; letter-spacing: -1px; }
+        .navbar-brand span { color: var(--accent); }
+
+        .hero-section { 
+            background: linear-gradient(135deg, var(--hero-bg) 0%, #1e293b 100%); 
+            color: white; 
+            padding: 120px 0; 
+            position: relative;
+        }
+        .hero-section h1 { font-weight: 800; font-size: 3.5rem; letter-spacing: -1.5px; line-height: 1.1; }
+        .hero-section h1 span { color: var(--accent); }
+        .hero-section p { font-size: 1.2rem; color: #94a3b8; max-width: 650px; margin-top: 20px; font-weight: 400; }
+        
+        .process-section { padding: 80px 0; background-color: white; }
+        .process-step { text-align: center; padding: 20px; position: relative; }
+        .step-icon { width: 80px; height: 80px; background-color: #eff6ff; color: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin: 0 auto 20px; transition: var(--transition); border: 3px solid #dbeafe; }
+        .process-step:hover .step-icon { transform: scale(1.1); background-color: var(--primary); color: white; border-color: var(--primary); }
+        .step-num { position: absolute; top: 10px; right: 50%; transform: translateX(50px); background-color: var(--accent); color: white; width: 30px; height: 30px; border-radius: 50%; font-weight: bold; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; }
+        
+        .catalogue-section { padding: 80px 0; }
+        .house-card-wrapper { position: relative; }
+        .house-card { 
+            background: white; border-radius: 20px; overflow: hidden; 
+            border: 1px solid #e2e8f0; transition: var(--transition); 
+            height: 100%; display: flex; flex-direction: column; cursor: pointer;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.01), 0 2px 4px -1px rgba(0,0,0,0.01);
+        }
+        .house-card:hover { transform: translateY(-8px); box-shadow: var(--card-shadow); border-color: #cbd5e1; }
+        .card-img-container { position: relative; width: 100%; height: 220px; overflow: hidden; }
+        .card-img-container img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; filter: brightness(0.85); }
+        .house-card:hover .card-img-container img { transform: scale(1.08); filter: brightness(1); }
+        .card-status { position: absolute; top: 15px; left: 15px; background-color: rgba(15, 23, 42, 0.9); color: white; font-size: 0.75rem; font-weight: bold; padding: 5px 12px; border-radius: 50px; text-transform: uppercase; }
+        
+        .house-card .card-body { padding: 25px; flex-grow: 1; display: flex; flex-direction: column; }
+        .house-card .card-title { font-weight: 700; color: #0f172a; margin-bottom: 5px; font-size: 1.25rem; }
+        .house-card .card-location { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 15px; display: flex; align-items: center; gap: 5px; font-weight: 500; }
+
+        .house-checkbox { display: none; }
+        .house-checkbox:checked + .house-card { 
+            border: 4px solid var(--primary); background-color: #eff6ff; box-shadow: 0 0 0 5px rgba(37, 99, 235, 0.1); 
+        }
+        .select-overlay { position: absolute; top: 20px; right: 20px; background-color: white; color: var(--primary); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; border: 2px solid #e2e8f0; opacity: 0; transition: var(--transition); z-index: 10; }
+        .house-card:hover .select-overlay { opacity: 1; }
+        .house-checkbox:checked + .house-card .select-overlay { opacity: 1; background-color: var(--primary); color: white; border-color: var(--primary); }
+
+        .payment-sticky { position: sticky; top: 100px; z-index: 100; }
+        .summary-card { background-color: #1e293b; color: white; border-radius: 16px; padding: 25px; box-shadow: 0 15px 30px rgba(0,0,0,0.15); border: 1px solid rgba(255,255,255,0.05); }
+        .price-display { font-size: 2.5rem; font-weight: 800; color: var(--accent); letter-spacing: -2px; line-height: 1; margin-bottom: 5px; }
+        
+        .qr-container { border: 2px dashed rgba(255,255,255,0.15); border-radius: 12px; padding: 15px; text-align: center; background-color: rgba(255,255,255,0.02); margin-top: 20px; position: relative; }
+        .qr-container img.small-qr { max-width: 150px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); cursor: pointer; transition: var(--transition); }
+        .qr-container img.small-qr:hover { transform: scale(1.05); }
+        .btn-zoom-qr { position: absolute; bottom: 10px; right: calc(50% - 75px); background-color: var(--accent); color: white; border: none; border-radius: 50%; width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; box-shadow: 0 4px 8px rgba(0,0,0,0.2); transition: var(--transition); z-index: 5; }
+        .btn-zoom-qr:hover { background-color: white; color: var(--accent); transform: scale(1.1); }
+
+        .form-section { padding-bottom: 80px; }
+        .form-card { background: white; border-radius: 20px; padding: 40px; border: 1px solid #e2e8f0; box-shadow: 0 5px 15px rgba(0,0,0,0.02); }
+        .form-label { font-weight: 600; font-size: 0.9rem; color: #475569; margin-bottom: 8px; }
+        .form-control { border-radius: 10px; padding: 12px 16px; border: 1px solid #cbd5e1; background-color: #f8fafc; font-size: 0.95rem; }
+        .form-control:focus { background-color: white; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
+        
+        .btn-submit { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; font-weight: 700; width: 100%; padding: 16px; border-radius: 12px; border: none; font-size: 1.1rem; transition: var(--transition); box-shadow: 0 4px 6px rgba(37, 99, 235, 0.1); }
+        .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3); color: white; }
+        .btn-submit:disabled { background: #94a3b8; box-shadow: none; transform: none; }
+
+        .btn-reclamos { background: transparent; color: var(--text-muted); text-decoration: underline; border: none; font-size: 0.9rem; margin-top: 30px; width: 100%; font-weight: 500; }
+        .btn-reclamos:hover { color: #0f172a; }
+
+        .modal-content { border-radius: 20px; border: none; overflow: hidden; }
+        .modal-header { border-bottom: 1px solid #f1f5f9; padding: 20px 30px; }
+        .modal-title { font-weight: 700; color: #0f172a; }
+        .modal-body { padding: 30px; }
+
+        .modal-qr-dialog { max-width: none; width: fit-content; }
+        .enlarged-qr-img { max-height: 90vh; border-radius: 12px; box-shadow: 0 20px 40px rgba(0,0,0,0.4); background-color: white; padding: 10px; }
+
+        footer { background-color: #0f172a; color: #94a3b8; padding: 40px 0; text-align: center; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-custom sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="#">EAGC<span>.Inmuebles</span></a>
+        </div>
+    </nav>
+
+    <header class="hero-section">
+        <div class="container hero-content">
+            <h1>Acceso exclusivo a<br>nuestro<span> Catálogo Privado</span></h1>
+            <p>Selecciona las propiedades de tu interés, realiza el depósito de seguridad y recibe los datos de contacto directos y direcciones exactas tras la validación administrativa.</p>
+        </div>
+    </header>
+
+    <section class="process-section">
+        <div class="container">
+            <div class="text-center mb-5 pb-3">
+                <h2 class="fw-extrabold text-dark display-6">Un proceso sencillo y seguro</h2>
+                <p class="text-muted fs-5">Obtén la información clasificada en 4 pasos.</p>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-3">
+                    <div class="process-step">
+                        <div class="step-num">1</div>
+                        <div class="step-icon"><i class="bi bi-house-add"></i></div>
+                        <h5 class="fw-bold mt-3">Selecciona</h5>
+                        <p class="small text-muted mb-0">Elige del catálogo las casas que deseas evaluar.</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="process-step">
+                        <div class="step-num">2</div>
+                        <div class="step-icon"><i class="bi bi-qr-code-scan"></i></div>
+                        <h5 class="fw-bold mt-3">Paga</h5>
+                        <p class="small text-muted mb-0">Deposita 5 Bs por cada propiedad elegida vía QR.</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="process-step">
+                        <div class="step-num">3</div>
+                        <div class="step-icon"><i class="bi bi-file-earmark-arrow-up"></i></div>
+                        <h5 class="fw-bold mt-3">Sube el Recibo</h5>
+                        <p class="small text-muted mb-0">Adjunta la captura del depósito para verificación.</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="process-step">
+                        <div class="step-num">4</div>
+                        <div class="step-icon"><i class="bi bi-whatsapp"></i></div>
+                        <h5 class="fw-bold mt-3">Recibe Info</h5>
+                        <p class="small text-muted mb-0">Validado el pago, liberamos los datos vía WhatsApp.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <form id="formularioCasas" action="https://script.google.com/macros/s/AKfycbxjQ-VaTWipzf7FZo3zYxcIqwJc6av5MDPY8MCLKlqgZ81HjwpcODon3mxPxxZDgjNPbA/exec" method="POST">
+        <section class="catalogue-section">
+            <div class="container">
+                <div class="row g-5">
+                    
+                    <div class="col-lg-8">
+                        <div class="text-start mb-5">
+                            <h2 class="fw-extrabold text-dark display-6">Catálogo Disponible</h2>
+                            <p class="text-muted fs-5">Haz clic sobre las propiedades para seleccionarlas. (5 Bs c/u)</p>
+                        </div>
+                        
+                        <div class="row row-cols-1 row-cols-md-2 g-4">
+                            
+                            <div class="col house-card-wrapper">
+                                <input type="checkbox" id="c1" name="casas" value="C1" class="house-checkbox">
+                                <label for="c1" class="house-card">
+                                    <div class="select-overlay"><i class="bi bi-check-lg"></i></div>
+                                    <span class="card-status">Cod: C1</span>
+                                    <div class="card-img-container">
+                                        <img src="https://images.unsplash.com/photo-1570129477492-45c003edd2be?q=80&w=600&auto=format&fit=crop" alt="Propiedad C1">
+                                    </div>
+                                    <div class="card-body">
+                                        <h5 class="card-title">Residencia Zona Norte</h5>
+                                        <p class="card-location"><i class="bi bi-geo-alt-fill"></i>Aproximación: Km 8</p>
+                                    </div>
+                                </label>
+                            </div>
+
+                            <div class="col house-card-wrapper">
+                                <input type="checkbox" id="c2" name="casas" value="C2" class="house-checkbox">
+                                <label for="c2" class="house-card">
+                                    <div class="select-overlay"><i class="bi bi-check-lg"></i></div>
+                                    <span class="card-status">Cod: C2</span>
+                                    <div class="card-img-container">
+                                        <img src="https://images.unsplash.com/photo-1568605114967-8130f3a36994?q=80&w=600&auto=format&fit=crop" alt="Propiedad C2">
+                                    </div>
+                                    <div class="card-body">
+                                        <h5 class="card-title">Oportunidad Centro</h5>
+                                        <p class="card-location"><i class="bi bi-geo-alt-fill"></i>Aproximación: Cerca de Plaza Main</p>
+                                    </div>
+                                </label>
+                            </div>
+
+                            <div class="col house-card-wrapper">
+                                <input type="checkbox" id="c3" name="casas" value="C3" class="house-checkbox">
+                                <label for="c3" class="house-card">
+                                    <div class="select-overlay"><i class="bi bi-check-lg"></i></div>
+                                    <span class="card-status">Cod: C3</span>
+                                    <div class="card-img-container">
+                                        <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=600&auto=format&fit=crop" alt="Propiedad C3">
+                                    </div>
+                                    <div class="card-body">
+                                        <h5 class="card-title">Chalet Moderno Oeste</h5>
+                                        <p class="card-location"><i class="bi bi-geo-alt-fill"></i>Aproximación: Zona Urbarí</p>
+                                    </div>
+                                </label>
+                            </div>
+
+                            <div class="col house-card-wrapper">
+                                <input type="checkbox" id="c4" name="casas" value="C4" class="house-checkbox">
+                                <label for="c4" class="house-card">
+                                    <div class="select-overlay"><i class="bi bi-check-lg"></i></div>
+                                    <span class="card-status">Cod: C4</span>
+                                    <div class="card-img-container">
+                                        <img src="https://images.unsplash.com/photo-1598228723793-52759bba239c?q=80&w=600&auto=format&fit=crop" alt="Propiedad C4">
+                                    </div>
+                                    <div class="card-body">
+                                        <h5 class="card-title">Casa Quinta Equipada</h5>
+                                        <p class="card-location"><i class="bi bi-geo-alt-fill"></i>Aproximación: Carretera a Cotoca</p>
+                                    </div>
+                                </label>
+                            </div>
+
+                            <div class="col house-card-wrapper">
+                                <input type="checkbox" id="c5" name="casas" value="C5" class="house-checkbox">
+                                <label for="c5" class="house-card">
+                                    <div class="select-overlay"><i class="bi bi-check-lg"></i></div>
+                                    <span class="card-status">Cod: C5</span>
+                                    <div class="card-img-container">
+                                        <img src="https://images.unsplash.com/photo-1564013799919-ab600027ffc6?q=80&w=600&auto=format&fit=crop" alt="Propiedad C5">
+                                    </div>
+                                    <div class="card-body">
+                                        <h5 class="card-title">Dúplex Zona Este</h5>
+                                        <p class="card-location"><i class="bi bi-geo-alt-fill"></i>Aproximación: Barrio Sirari</p>
+                                    </div>
+                                </label>
+                            </div>
+
+                            <div class="col house-card-wrapper">
+                                <input type="checkbox" id="c8" name="casas" value="C8" class="house-checkbox">
+                                <label for="c8" class="house-card">
+                                    <div class="select-overlay"><i class="bi bi-check-lg"></i></div>
+                                    <span class="card-status">Cod: C8</span>
+                                    <div class="card-img-container">
+                                        <img src="https://images.unsplash.com/photo-1583608205776-bfd35f0d9f83?q=80&w=600&auto=format&fit=crop" alt="Propiedad C8">
+                                    </div>
+                                    <div class="card-body">
+                                        <h5 class="card-title">Mansión de Lujo Sur</h5>
+                                        <p class="card-location"><i class="bi bi-geo-alt-fill"></i>Aproximación: La Arboleda</p>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <div class="payment-sticky">
+                            <div class="summary-card">
+                                <h4 class="fw-extrabold text-white mb-3">Resumen de Solicitud</h4>
+                                <div class="price-display">
+                                    <span id="montoTotalSummary">0</span><span style="font-size: 1.5rem; font-weight: 500; opacity: 0.8; letter-spacing: 0;"> Bs.</span>
+                                </div>
+                                <p class="text-white opacity-75 small">Total a depositar por <span id="cantidadCasasSpanSummary">0</span> propiedad(es)</p>
+                                
+                                <input type="hidden" name="cantidadCasas" id="inputCantidad">
+                                <input type="hidden" name="totalPago" id="inputTotal">
+                                <input type="hidden" name="casasSeleccionadas" id="inputSeleccion">
+
+                                <div class="qr-container">
+                                    <p class="text-white small mb-3"><i class="bi bi-info-circle"></i> Escanea y transfiere el monto exacto</p>
+                                    <img src="QRPago.jpeg" class="small-qr" id="triggerQRModal" alt="Código QR de Pago Inmobiliaria">
+                                    <button type="button" class="btn-zoom-qr" id="btnZoomQR" aria-label="Agrandar QR">
+                                        <i class="bi bi-zoom-in"></i>
+                                    </button>
+                                </div>
+                                <p class="text-center text-white opacity-50 small mt-3 mb-0">Comisión bancaria no incluida</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <section class="form-section">
+            <div class="container">
+                <div class="row justify-content-center">
+                    <div class="col-lg-10">
+                        <div class="form-card">
+                            
+                            <div class="text-center mb-5">
+                                <h3 class="fw-extrabold text-dark">Finalizar Solicitud</h3>
+                                <p class="text-muted">Por favor, ingresa tus datos de contacto y adjunta la captura del depósito.</p>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-12 mb-4">
+                                    <label class="form-label">Nombre Completo o Empresa</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-light"><i class="bi bi-person text-muted"></i></span>
+                                        <input type="text" name="nombre" class="form-control" placeholder="Ej. Juan Pérez Mendoza" required>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-4">
+                                    <label class="form-label">Correo Electrónico</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-light"><i class="bi bi-envelope text-muted"></i></span>
+                                        <input type="email" name="correo" class="form-control" placeholder="juan.perez@email.com" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-4">
+                                    <label class="form-label">Teléfono (WhatsApp)</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-light"><i class="bi bi-whatsapp text-muted"></i></span>
+                                        <input type="tel" name="telefono" class="form-control" placeholder="Ej. 78912345 (sin prefijo)" required>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-5">
+                                <label class="form-label fw-bold">Adjuntar Captura del Comprobante (Imagen)</label>
+                                <input type="file" id="archivoImagen" class="form-control p-3" accept="image/*" required>
+                                <input id="archivoNombre" type="hidden" name="archivoNombre">
+                                <input id="archivoMime" type="hidden" name="archivoMime">
+                                <input id="archivoBase64" type="hidden" name="archivoBase64">
+                                <div class="form-text small text-danger"><i class="bi bi-exclamation-triangle"></i> Asegúrate de que el monto, fecha y número de operación sean legibles.</div>
+                            </div>
+                            
+                            <button id="botonEnviar" type="submit" class="btn-submit">Enviar Solicitud</button>
+                            
+                            <button type="button" class="btn-reclamos" data-bs-toggle="modal" data-bs-target="#modalReclamos">
+                                <i class="bi bi-headset me-1"></i> ¿Problemas técnicos o de pago? Soporte al cliente
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </form>
+
+    <footer>
+        <div class="container">
+            <h5 class="fw-bold text-white mb-3">EAGC<span>.Inmuebles</span></h5>
+            <p class="mb-0 small opacity-75">Servicio Privado de Recepción de Requerimientos Inmobiliarios</p>
+            <p class="mt-4 small opacity-50">Bolivia • 2026</p>
+        </div>
+    </footer>
+
+    <div class="modal fade" id="modalQR" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg modal-qr-dialog">
+            <div class="modal-content bg-transparent border-0 shadow-none">
+                <div class="modal-header border-0 p-0 text-white justify-content-end">
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body p-0 text-center">
+                    <img src="QRPago.jpeg" class="img-fluid enlarged-qr-img" alt="Código QR Ampliado">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalReclamos" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title fw-bold">Atención de Reclamos y Soporte</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-4 align-items-center">
+                        <div class="col-md-5 text-center p-4">
+                            <i class="bi bi-ticket-perforated-fill text-primary" style="font-size: 6rem;"></i>
+                        </div>
+                        <div class="col-md-7">
+                            <h5 class="fw-bold text-dark">Política de Ticket de Soporte</h5>
+                            <p class="text-muted small">Si realizaste el depósito y han pasado más de 12 horas laborables sin recibir tu información, por favor inicia un reclamo. Nuestro equipo verificará el estado de tu ticket de seguimiento y validará manualmente el ingreso para liberarlo.</p>
+                            
+                            <div class="bg-light p-3 rounded mt-3 border">
+                                <strong><i class="bi bi-envelope me-1"></i> Correo:</strong> erlan.gutierrez.catacora@gmail.com <br>
+                                <strong><i class="bi bi-whatsapp me-1"></i> WhatsApp Soporte:</strong> +591 69938519
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const checkboxes = document.querySelectorAll('.house-checkbox');
+        const spanTotalSummary = document.getElementById('montoTotalSummary');
+        const spanCantidadSummary = document.getElementById('cantidadCasasSpanSummary');
+        const inputCantidad = document.getElementById('inputCantidad');
+        const inputTotal = document.getElementById('inputTotal');
+        const inputSeleccion = document.getElementById('inputSeleccion');
+
+        checkboxes.forEach(box => {
+            box.addEventListener('change', () => {
+                let seleccionadas = [];
+                checkboxes.forEach(b => { if(b.checked) seleccionadas.push(b.value); });
+                let cantidad = seleccionadas.length;
+                let total = cantidad * 5;
+                spanCantidadSummary.textContent = cantidad;
+                spanTotalSummary.textContent = total;
+                inputCantidad.value = cantidad;
+                inputTotal.value = total;
+                inputSeleccion.value = seleccionadas.join(', ');
+            });
+        });
+
+        const modalQRInstance = new bootstrap.Modal(document.getElementById('modalQR'));
+        const triggerQR = document.getElementById('triggerQRModal');
+        const btnZoomQR = document.getElementById('btnZoomQR');
+
+        function openQRModal() { modalQRInstance.show(); }
+        triggerQR.addEventListener('click', openQRModal);
+        btnZoomQR.addEventListener('click', openQRModal);
+
+        const formulario = document.getElementById('formularioCasas');
+        const archivoImagen = document.getElementById('archivoImagen');
+        const botonEnviar = document.getElementById('botonEnviar');
+
+        formulario.addEventListener('submit', async function (event) {
+            event.preventDefault();
+            if (!inputCantidad.value || inputCantidad.value == 0) {
+                alert('Por favor, selecciona al menos una casa del catálogo antes de enviar.');
+                return;
+            }
+            if (!archivoImagen.files || archivoImagen.files.length === 0) {
+                alert('Por favor, selecciona una imagen del comprobante antes de enviar.');
+                return;
+            }
+            const archivo = archivoImagen.files[0];
+            
+            // MENSAJE DE ESPERA CORREGIDO
+            botonEnviar.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> Enviando Solicitud...';
+            botonEnviar.disabled = true;
+            
+            const lector = new FileReader();
+            lector.onload = async function () {
+                document.getElementById('archivoNombre').value = archivo.name;
+                document.getElementById('archivoMime').value = archivo.type || 'application/octet-stream';
+                document.getElementById('archivoBase64').value = lector.result.split(',')[1];
+                const datosFormulario = new FormData(formulario);
+                try {
+                    const respuesta = await fetch(formulario.action, { method: 'POST', body: datosFormulario });
+                    const resultado = await respuesta.json();
+                    if (resultado.estado === 'exito') {
+                        // TEXTOS DE CONFIRMACIÓN DE ENVÍO CORREGIDOS
+                        botonEnviar.textContent = 'Enviar Solicitud';
+                        botonEnviar.disabled = false;
+                        formulario.reset();
+                        spanCantidadSummary.textContent = '0';
+                        spanTotalSummary.textContent = '0';
+                        alert('¡Solicitud enviada correctamente! Tu requerimiento ha sido recibido y está en espera de verificación manual.');
+                    } else {
+                         alert('Error en el servidor: ' + resultado.id);
+                         botonEnviar.textContent = 'Enviar Solicitud';
+                         botonEnviar.disabled = false;
+                    }
+                } catch (error) {
+                    alert("Ocurrió un error de red o permisos.");
+                    botonEnviar.textContent = 'Enviar Solicitud';
+                    botonEnviar.disabled = false;
+                }
+            };
+            lector.readAsDataURL(archivo);
+        });
+    </script>
+</body>
+</html>
